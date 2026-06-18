@@ -24,7 +24,7 @@ interface ShootingStar {
 
 export function CelestialBackground() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  
+
   // Keep track of interaction states using refs to avoid triggering React re-renders on animation frame
   const scrollYRef = useRef(0);
   const targetScrollYRef = useRef(0);
@@ -45,14 +45,16 @@ export function CelestialBackground() {
     // Helper to generate stars
     const initStars = (width: number, height: number) => {
       stars = [];
-      const density = 0.00018; // stars per pixel
-      const count = Math.min(Math.floor(width * height * density), 300);
+      const density = 0.0012; // stars per pixel (increased for more normal stars)
+      const count = Math.min(Math.floor(width * height * density), 2000); // capped at 2000
 
       const colors = [
         "#f5f0e8", // Soft ivory/white
         "#d4af50", // Warm Studio Ghibli Gold
         "#a49fd4", // Lavender Blue
         "#c5bfee", // Light Periwinkle
+        "#fff8e7", // Cosmic Latte
+        "#e8f1f5", // Soft Blueish White
       ];
 
       for (let i = 0; i < count; i++) {
@@ -60,10 +62,10 @@ export function CelestialBackground() {
         stars.push({
           x: Math.random() * width,
           y: Math.random() * height,
-          size: (Math.random() * 1.5 + 0.4) * (depth * 0.8 + 0.2), // scale size with depth
+          size: (Math.random() * 1.6 + 0.3) * (depth * 0.8 + 0.2), // scale size with depth
           depth,
-          baseOpacity: Math.random() * 0.5 + 0.2,
-          twinkleSpeed: Math.random() * 0.02 + 0.005,
+          baseOpacity: Math.random() * 0.6 + 0.15,
+          twinkleSpeed: Math.random() * 0.0025 + 0.005,
           phase: Math.random() * Math.PI * 2,
           color: colors[Math.floor(Math.random() * colors.length)],
         });
@@ -109,18 +111,28 @@ export function CelestialBackground() {
 
     // Generate a new shooting star
     const spawnShootingStar = (width: number, height: number) => {
-      const angle = Math.PI / 6 + Math.random() * (Math.PI / 12); // ~30 to 45 degrees downward
-      const speed = Math.random() * 8 + 6;
-      
+      // 75% chance downward-right (angle ~30 to 45 degrees), 25% chance downward-left (angle ~135 to 150 degrees)
+      const isDownwardRight = Math.random() < 0.75;
+      const angle = isDownwardRight
+        ? Math.PI / 6 + Math.random() * (Math.PI / 12)
+        : Math.PI * 3 / 4 + Math.random() * (Math.PI / 12);
+
+      const speed = Math.random() * 8 + 8; // 8 to 16 speed range
+
+      // If going right, spawn closer to left/top. If going left, spawn closer to right/top.
+      const startX = isDownwardRight
+        ? Math.random() * width * 0.7
+        : width * 0.3 + Math.random() * width * 0.7;
+
       shootingStars.push({
-        x: Math.random() * width * 0.8,
-        y: Math.random() * height * 0.4,
+        x: startX,
+        y: Math.random() * height * 0.35,
         dx: Math.cos(angle) * speed,
         dy: Math.sin(angle) * speed,
-        length: Math.random() * 80 + 40,
-        thickness: Math.random() * 1.2 + 0.6,
+        length: Math.random() * 110 + 50, // 50 to 160 length
+        thickness: Math.random() * 1.5 + 0.6, // 0.6 to 2.1 thickness
         alpha: 1.0,
-        decay: Math.random() * 0.025 + 0.015,
+        decay: Math.random() * 0.02 + 0.012, // slightly longer life
       });
     };
 
@@ -215,8 +227,8 @@ export function CelestialBackground() {
 
       ctx.globalAlpha = 1.0; // Reset alpha
 
-      // 3. Draw & Update Shooting Stars
-      if (shootingStars.length < 4 && Math.random() < 0.012) {
+      // 3. Draw & Update Shooting Stars (reduced to limit of 3, spawn probability to 0.008)
+      if (shootingStars.length < 3 && Math.random() < 0.008) {
         spawnShootingStar(width, height);
       }
 
@@ -227,20 +239,22 @@ export function CelestialBackground() {
 
         if (ss.alpha <= 0) return false;
 
-        // Draw the shooting star with a gradient tail
-        const grad = ctx.createLinearGradient(
-          ss.x,
-          ss.y,
-          ss.x - ss.dx * 3,
-          ss.y - ss.dy * 3
-        );
-        grad.addColorStop(0, `rgba(255, 250, 240, ${ss.alpha})`);
-        grad.addColorStop(0.3, `rgba(212, 175, 80, ${ss.alpha * 0.6})`);
-        grad.addColorStop(1, `rgba(164, 159, 212, 0)`);
+        // Draw the shooting star with a gradient tail using its actual length
+        const speed = Math.sqrt(ss.dx * ss.dx + ss.dy * ss.dy);
+        const ux = ss.dx / speed;
+        const uy = ss.dy / speed;
+        const tailX = ss.x - ux * ss.length;
+        const tailY = ss.y - uy * ss.length;
+
+        const grad = ctx.createLinearGradient(ss.x, ss.y, tailX, tailY);
+        grad.addColorStop(0, `rgba(255, 255, 255, ${ss.alpha})`);
+        grad.addColorStop(0.1, `rgba(255, 248, 220, ${ss.alpha * 0.9})`); // Warm cream/white core
+        grad.addColorStop(0.4, `rgba(212, 175, 80, ${ss.alpha * 0.5})`); // Gold transition
+        grad.addColorStop(1, `rgba(164, 159, 212, 0)`); // Lavender fade out
 
         ctx.beginPath();
         ctx.moveTo(ss.x, ss.y);
-        ctx.lineTo(ss.x - ss.dx * 3, ss.y - ss.dy * 3);
+        ctx.lineTo(tailX, tailY);
         ctx.strokeStyle = grad;
         ctx.lineWidth = ss.thickness;
         ctx.lineCap = "round";

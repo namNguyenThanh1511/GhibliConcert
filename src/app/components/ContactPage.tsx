@@ -231,6 +231,7 @@ export function ContactPage() {
                 display: "flex",
                 flexDirection: "column",
                 gap: "1.2rem",
+                boxShadow: "0 0 15px rgba(212,175,80,0.3)",
               }}
             >
               <div>

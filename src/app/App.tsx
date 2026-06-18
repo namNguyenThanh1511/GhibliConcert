@@ -7,6 +7,7 @@ import { OrderPage } from "./components/OrderPage";
 import { AboutPage } from "./components/AboutPage";
 import { ContactPage } from "./components/ContactPage";
 import { CelestialBackground } from "./components/CelestialBackground";
+import { NowPlayingWidget } from "./components/NowPlayingWidget";
 
 type Page = "home" | "details" | "order" | "about" | "contact";
 
@@ -31,6 +32,7 @@ export default function App() {
       }}
     >
       <CelestialBackground />
+      <NowPlayingWidget />
       
       {/* Purple Backdrop Glow Tint */}
       <div

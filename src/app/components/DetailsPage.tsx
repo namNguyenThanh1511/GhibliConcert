@@ -152,19 +152,22 @@ export function DetailsPage() {
           }}
         >
           {[
-            { label: "Date", value: "Saturday, XX September 20XX" },
-            { label: "Doors Open", value: "18:30 · Concert at 19:00" },
-            { label: "Venue", value: "Grand Palais XXXX, XXXX" },
+            { label: "Date", value: "Saturday, XX September 20XX", delay: "0.1s" },
+            { label: "Doors Open", value: "18:30 · Concert at 19:00", delay: "0.2s" },
+            { label: "Venue", value: "Grand Palais XXXX, XXXX", delay: "0.3s" },
           ].map((info) => (
             <div
               key={info.label}
+              className="hover-card-lift"
               style={{
                 background: "rgba(20,17,58,0.7)",
                 border: "1px solid rgba(212,175,80,0.15)",
                 borderRadius: 4,
                 padding: "2rem",
                 textAlign: "center",
-                boxShadow: "0 0 15px rgba(212,175,80,0.3)",
+                boxShadow: "0 0 15px rgba(212,175,80,0.15)",
+                animation: "fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) both",
+                animationDelay: info.delay,
               }}
             >
               <p style={{ ...S.label, marginBottom: "0.75rem" }}>{info.label}</p>
