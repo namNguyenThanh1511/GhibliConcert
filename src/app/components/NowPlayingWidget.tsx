@@ -3,8 +3,8 @@ import { Play, Pause, BarChart3, Volume2, VolumeX, Plus, Minus } from "lucide-re
 
 export function NowPlayingWidget() {
   const [isPlaying, setIsPlaying] = useState(false);
-  const [currentTime, setCurrentTime] = useState(33); // Start at 0:33 as specified
-  const [duration, setDuration] = useState(114); // 1:54 duration, so remaining is -1:21
+  const [currentTime, setCurrentTime] = useState(0); // Initialize at 0:00
+  const [duration, setDuration] = useState(0); // Initialize at 0:00
   const [volume, setVolume] = useState(50);
   const [isMuted, setIsMuted] = useState(false);
   const [isHoveringVolume, setIsHoveringVolume] = useState(false);
@@ -24,41 +24,39 @@ export function NowPlayingWidget() {
       firstScriptTag.parentNode?.insertBefore(tag, firstScriptTag);
     }
 
-    // 2. Poll for YT global and construct the player
+    // 2. Poll for YT global and bind to the existing iframe
     let player: any;
     const interval = setInterval(() => {
       if (window.YT && window.YT.Player) {
-        clearInterval(interval);
-        player = new window.YT.Player("youtube-hidden-player", {
-          videoId: "BfL2DGcNpBA",
-          playerVars: {
-            autoplay: 0,
-            controls: 0,
-            disablekb: 1,
-            fs: 0,
-            rel: 0,
-            modestbranding: 1,
-            loop: 1,
-            playlist: "BfL2DGcNpBA",
-            origin: window.location.origin,
-          },
-          events: {
-            onReady: (event: any) => {
-              playerRef.current = event.target;
-              event.target.setVolume(volume);
-              const dur = event.target.getDuration();
-              if (dur && dur > 0) setDuration(dur);
-              setIsApiReady(true);
+        const iframeElement = document.getElementById("youtube-hidden-player");
+        if (iframeElement) {
+          clearInterval(interval);
+          player = new window.YT.Player("youtube-hidden-player", {
+            events: {
+              onReady: (event: any) => {
+                playerRef.current = event.target;
+                event.target.setVolume(volume);
+                const dur = event.target.getDuration();
+                if (dur && dur > 0) setDuration(dur);
+                setIsApiReady(true);
+                
+                // Attempt autoplay
+                try {
+                  event.target.playVideo();
+                } catch (err) {
+                  console.warn("Autoplay blocked by browser policy: ", err);
+                }
+              },
+              onStateChange: (event: any) => {
+                if (event.data === 1) {
+                  setIsPlaying(true);
+                } else {
+                  setIsPlaying(false);
+                }
+              },
             },
-            onStateChange: (event: any) => {
-              if (event.data === 1) {
-                setIsPlaying(true);
-              } else {
-                setIsPlaying(false);
-              }
-            },
-          },
-        });
+          });
+        }
       }
     }, 100);
 
@@ -146,14 +144,29 @@ export function NowPlayingWidget() {
     return `${m}:${s < 10 ? "0" : ""}${s}`;
   };
 
-  const progressPercent = duration > 0 ? (currentTime / duration) * 100 : 30;
+  const progressPercent = duration > 0 ? (currentTime / duration) * 100 : 0;
 
   return (
     <>
-      {/* Hidden YouTube Iframe Placeholder */}
-      <div style={{ display: "none" }}>
-        <div id="youtube-hidden-player" />
-      </div>
+      {/* Hidden YouTube Iframe Placeholder (Static element to prevent handshake warnings & timeouts) */}
+      <iframe
+        id="youtube-hidden-player"
+        src={`https://www.youtube.com/embed/BfL2DGcNpBA?enablejsapi=1&controls=0&disablekb=1&fs=0&rel=0&modestbranding=1&loop=1&playlist=BfL2DGcNpBA&origin=${encodeURIComponent(window.location.origin)}`}
+        allow="autoplay; compute-pressure"
+        style={{
+          position: "absolute",
+          width: "1px",
+          height: "1px",
+          padding: "0",
+          margin: "-1px",
+          overflow: "hidden",
+          clip: "rect(0, 0, 0, 0)",
+          border: "0",
+          pointerEvents: "none",
+          opacity: "0",
+        }}
+        title="Hidden Audio Player"
+      />
 
       {/* Now Playing Widget Container */}
       <div
@@ -163,7 +176,7 @@ export function NowPlayingWidget() {
         <div
           className={`
             backdrop-blur-md bg-[#14113a]/85 shadow-[0_0_20px_rgba(212,175,80,0.15)] 
-            hover:shadow-[0_0_25px_rgba(212,175,80,0.25)] 
+            border border-[#d4af50]/20 hover:border-[#d4af50]/40 hover:shadow-[0_0_25px_rgba(212,175,80,0.25)] 
             transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] flex items-center relative overflow-hidden
             ${isMinimized ? "w-[52px] h-[52px] rounded-xl p-1" : "w-[288px] h-[66px] rounded-2xl p-2.5 pr-4"}
           `}
@@ -203,18 +216,18 @@ export function NowPlayingWidget() {
               <span className="text-xs font-semibold text-[#f5f0e8] truncate leading-none">
                 Merry go round
               </span>
-
+              
               <div className="flex items-center gap-1.5 shrink-0">
                 {/* Sound Settings volume slider */}
-                <div
+                <div 
                   className="flex items-center gap-1 relative"
                   onMouseEnter={() => setIsHoveringVolume(true)}
                   onMouseLeave={() => setIsHoveringVolume(false)}
                 >
-                  <div
+                  <div 
                     className={`flex items-center overflow-hidden transition-all duration-300 ${isHoveringVolume ? "w-14 opacity-100" : "w-0 opacity-0"}`}
                   >
-                    <input
+                    <input 
                       type="range"
                       min="0"
                       max="100"
@@ -225,8 +238,8 @@ export function NowPlayingWidget() {
                       title={`Volume: ${volume}%`}
                     />
                   </div>
-
-                  <button
+                  
+                  <button 
                     onClick={toggleMute}
                     className="text-[#a49fd4] hover:text-[#d4af50] transition-colors p-0.5 cursor-pointer"
                     title={isMuted ? "Unmute" : "Mute"}
@@ -236,7 +249,7 @@ export function NowPlayingWidget() {
                 </div>
 
                 {/* Minimize Button */}
-                <button
+                <button 
                   onClick={() => setIsMinimized(true)}
                   className="text-[#a49fd4] hover:text-[#d4af50] transition-colors p-0.5 cursor-pointer ml-0.5 border-l border-white/10 pl-1.5"
                   title="Minimize player"
