@@ -1,0 +1,141 @@
+@import './fonts.css';
+@import './tailwind.css';
+@import './theme.css';
+
+/* Custom Animation Keyframes */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fireflyFlicker {
+  0%, 100% {
+    opacity: 0.25;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.2);
+  }
+}
+
+/* Page Entrance */
+.animate-fade-in-up {
+  animation: fadeInUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Nav Logo Button Animation */
+.nav-logo-btn {
+  display: inline-block;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease, text-shadow 0.4s ease !important;
+}
+
+.nav-logo-btn:hover {
+  transform: scale(1.04) !important;
+  opacity: 0.95 !important;
+  text-shadow: 0 0 10px rgba(212, 175, 80, 0.45);
+}
+
+.nav-logo-btn:active {
+  transform: scale(0.97) !important;
+}
+
+/* Nav Link Slide-Underline */
+.nav-link {
+  position: relative;
+  transition: color 0.3s ease;
+}
+
+.nav-link::after {
+  content: '';
+  position: absolute;
+  width: 100%;
+  transform: scaleX(0);
+  height: 1.5px;
+  bottom: -4px;
+  left: 0;
+  background-color: #d4af50;
+  transform-origin: bottom right;
+  transition: transform 0.3s ease-out;
+}
+
+.nav-link:hover {
+  color: #d4af50 !important;
+}
+
+.nav-link:hover::after {
+  transform: scaleX(1);
+  transform-origin: bottom left;
+}
+
+.nav-link-active {
+  color: #d4af50 !important;
+  border-bottom: 1.5px solid #d4af50 !important;
+}
+
+/* Card Hover Lifts */
+.hover-card-lift {
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.4s ease, background-color 0.4s ease !important;
+}
+
+.hover-card-lift:hover {
+  transform: translateY(-5px);
+  border-color: rgba(212, 175, 80, 0.45) !important;
+  box-shadow: 0 12px 30px rgba(212, 175, 80, 0.1) !important;
+  background-color: rgba(30, 26, 74, 0.4) !important;
+}
+
+/* Golden Glowing Buttons */
+.btn-gold-glow {
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease, background-color 0.3s ease !important;
+}
+
+.btn-gold-glow:hover {
+  transform: scale(1.025);
+  box-shadow: 0 0 20px rgba(212, 175, 80, 0.45) !important;
+  opacity: 0.95;
+}
+
+.btn-gold-glow:active {
+  transform: scale(0.98);
+}
+
+/* Outline Glowing Buttons */
+.btn-outline-glow {
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease !important;
+}
+
+.btn-outline-glow:hover {
+  transform: scale(1.025);
+  border-color: #d4af50 !important;
+  color: #f5f0e8 !important;
+  box-shadow: 0 0 15px rgba(212, 175, 80, 0.25) !important;
+}
+
+.btn-outline-glow:active {
+  transform: scale(0.98);
+}
+
+/* Firefly Animation */
+.firefly {
+  transform-origin: center;
+  animation: fireflyFlicker 3.5s ease-in-out infinite;
+}
+
+/* Form Inputs transition */
+.input-transition {
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease !important;
+}
+
+.input-transition:focus {
+  border-color: rgba(212, 175, 80, 0.6) !important;
+  box-shadow: 0 0 10px rgba(212, 175, 80, 0.15) !important;
+  background-color: rgba(30, 26, 74, 0.5) !important;
+}
+
